@@ -1,0 +1,20 @@
+{
+  "asset_type": "Run",
+  "slug": "replace-with-semantic-slug",
+  "title": "替换为描述性运行名称",
+  "status": "running",
+  "version": "0.1",
+  "experiment": null,
+  "protocol_version": null,
+  "protocol_manifest": null,
+  "git_commit": null,
+  "config_hash": null,
+  "dataset_snapshot": null,
+  "model_version": null,
+  "seed": null,
+  "timestamp": null,
+  "environment": {},
+  "raw_output_location": null,
+  "raw_output_sha256": null,
+  "exit_status": null
+}

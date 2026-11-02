@@ -1,0 +1,41 @@
+---
+name: research-assets
+description: 创建、整理、关联与检查研究文档和证据资产，统一模板、索引、协议冻结、运行记录及归档。其他研究 Skills 持久化时读取本 Skill；不替代研究判断。
+---
+
+# 研究资产
+
+维护研究记录，使下一次会话可恢复问题、依据、版本与未决事项。项目 AGENTS.md 和 spec 是上层约束；资产是事实来源，索引由脚本生成。
+
+## 按需读取
+
+- 创建、关联、迁移或重命名资产：读 [对象契约](references/object-contracts.md)。
+- 撰写、实质修订或评审研究文档：读 [文档充分性标准](references/document-depth.md)，按对象类型检查背景、依据、方法、边界与未决事项是否足以支持独立阅读和后续工作。
+- 冻结协议、保存 Run 或证据：再读 [实验与历史](references/experiments-and-history.md)。
+- 创建对象时从 `assets/Template-*.md` 或 `Template-Run.json` 选对应模板，仅加载需要的文件。允许 Pending 和空列表，不编造结果。
+
+## 操作
+
+1. 定位研究根（本项目为 docs/），检查已有对象。共享 Paper 只建一份，Claim 侧保留阅读优先级和覆盖关系。
+2. 使用类型前缀与描述式 slug。frontmatter 中的资产路径相对研究根，正文 Markdown 链接相对当前文件。不猜测不存在的关联。
+3. 导入历史材料时保留原文件，记录来源定位、日期及核验范围。导入不等于重新核实；历史代号不自动成为新对象名称。
+4. 按研究授权更新内容，保持事实、分析、假设和决定分离；资产整理本身不决定研究方向。研究文档充分展开论证与操作细节，不能只填章节名、结论和状态；Pending 要说明缺口、影响和核实路径。Skills 入口按需加载的方式不限制产出文档的详细程度。
+5. 完成后先 check，再 index。重命名修复全部引用并在 Registry-assets.yaml 的 aliases 保留旧路径；索引中的资产状态不手工维护。
+
+Overview 位于 docs/ 根目录。archive/ 仅封存，不能作为当前引用或输入；退役材料中的必要设计应先转入当前对象。论文简报与 PDF 分别放在 literature/briefs/、literature/attachments/，不单独登记为结构化资产，但仍检查简报链接。
+
+## 工具
+
+依赖 Python 3 和 scripts/requirements.txt 中的 PyYAML。缺依赖时使用现有可用环境或明确报告，不静默跳过。
+
+从项目根执行（若 Skills 整体迁移到 .agents/skills/，相应替换命令路径）：
+
+```bash
+python3 skills/research-assets/scripts/manage_assets.py check docs
+python3 skills/research-assets/scripts/manage_assets.py index docs
+python3 skills/research-assets/scripts/manage_assets.py freeze docs experiments/Experiment-example.md
+```
+
+freeze 创建协议、输入和校验和快照并将原协议标为 protocol-frozen；已存在版本不覆盖。冻结不代表已运行，也不代替 Git、备份或可信归档。
+
+交付说明变更对象、历史保留、未核实信息和检查结果。自动检查只覆盖结构、路径及校验和，无法裁决证据真实性和学术新颖性。
