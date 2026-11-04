@@ -4,10 +4,7 @@ slug: replace-with-semantic-slug
 title: 替换为描述性标题
 status: draft
 version: '0.1'
-claims: []
-hypotheses: []
 mode: exploratory
-inputs: []
 ---
 # 替换为描述性标题
 
@@ -41,6 +38,19 @@ Pending：说明配对/独立单位、重复测量、统计区间、多个比较
 
 Pending：说明失败、超时、环境中断、排除、重试与重跑规则，记录方案偏离及影响；失败结果不得选择性删除。
 
+## 结果留存与统计追溯
+
+Pending：声明 本实验 Result.md 入口、outputs/ 原始输出和 statistics/ 版本化统计位置，以及统计如何关联 Run、分母、排除项、分析配置及外部 Git 分析代码版本。这里只记录留存方案，结果另存，不在冻结协议中追加。
+
 ## 停止条件
 
 Pending：写清开发验收、预算和异常停止条件、冻结前必须补齐的信息及不具备时的处理方式；未补齐不得假称已冻结或已运行。
+
+## 资产关联与核验记录
+
+<!-- asset-table:fields -->
+| 字段 | 值 |
+| --- | --- |
+| claims | `[]` |
+| hypotheses | `[]` |
+| inputs | `[]` |

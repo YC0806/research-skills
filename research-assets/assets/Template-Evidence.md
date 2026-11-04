@@ -4,11 +4,6 @@ slug: replace-with-semantic-slug
 title: 替换为描述性标题
 status: recorded
 version: '0.1'
-claims: []
-papers: []
-runs: []
-relation: pending
-reliability: pending
 ---
 # 替换为描述性标题
 
@@ -24,7 +19,7 @@ Pending：写清直接观察到什么、样本/条件与反例，不把解释或
 
 ## 统计分析
 
-Pending：记录处理、统计单位、指标与分母、区间、缺失处理和分析版本；不适用时说明原因。
+Pending：引用 experiments/ 中的版本化统计、纳入 Run 和外部 Git 分析代码版本，解释统计单位、指标与分母、区间和缺失处理；可引用关键数值，不另维护统计副本。不适用时说明原因。
 
 ## 解释
 
@@ -37,3 +32,14 @@ Pending：列出可能的其他原因、偏差与区分它们的办法，不把�
 ## 适用范围
 
 Pending：交代任务、数据、实现和环境条件，未覆盖范围及取得更强证据需要什么。
+
+## 资产关联与核验记录
+
+<!-- asset-table:fields -->
+| 字段 | 值 |
+| --- | --- |
+| claims | `[]` |
+| papers | `[]` |
+| runs | `[]` |
+| relation | pending |
+| reliability | pending |

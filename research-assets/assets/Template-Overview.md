@@ -4,8 +4,6 @@ slug: replace-with-semantic-slug
 title: 替换为描述性标题
 status: active
 version: '0.1'
-active_claims: []
-decisions: []
 ---
 # 替换为描述性标题
 
@@ -38,3 +36,11 @@ Pending：区分已有文献、已完成实现、真实运行和当前证据评�
 ## Open Questions
 
 Pending：逐项说明缺什么信息、为何重要、阻塞什么工作、如何核实，以及什么回答会改变研究路线。
+
+## 资产关联与核验记录
+
+<!-- asset-table:fields -->
+| 字段 | 值 |
+| --- | --- |
+| active_claims | `[]` |
+| decisions | `[]` |

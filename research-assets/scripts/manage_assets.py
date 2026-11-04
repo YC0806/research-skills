@@ -2,6 +2,7 @@
 """Check research assets, rebuild their index, and freeze experiment protocols."""
 import argparse
 import hashlib
+import html
 import json
 import re
 import shutil
@@ -47,6 +48,72 @@ FIELDS = {
 }
 
 
+# Only identity and independently queried states belong in the document header.
+HEADER_FIELDS = {'asset_type', 'slug', 'title', 'status', 'version', 'assessment',
+                 'mode', 'level', 'reproduction_status', 'frozen_manifest'}
+TABLE_PATTERN = re.compile(r'<!-- asset-table:([a-z_]+) -->\n((?:\|[^\n]*(?:\n|$))+)')
+RECORD_TABLES = {'plan_items', 'paper_links', 'source_refs'}
+
+
+def cell(value):
+    if isinstance(value, str):
+        return html.escape(value, quote=False).replace('|', '&#124;').replace('\n', '&#10;').replace('`', '&#96;')
+    return '`' + html.escape(json.dumps(value, ensure_ascii=False), quote=False).replace('|', '&#124;') + '`'
+
+
+def uncell(value):
+    value = value.strip()
+    if value.startswith('`') and value.endswith('`'):
+        return json.loads(html.unescape(value[1:-1]))
+    return html.unescape(value)
+
+
+def table(key, value):
+    if key in RECORD_TABLES:
+        columns = list(dict.fromkeys(k for row in value for k in row))
+        if not columns:
+            columns = {'plan_items': ['slug', 'title', 'purpose', 'status', 'depends_on', 'hypotheses', 'experiments', 'decisions'],
+                       'paper_links': ['paper', 'relation', 'reading_priority', 'coverage', 'review_status'],
+                       'source_refs': ['path', 'locator', 'verification']}[key]
+        rows = [[row.get(k) for k in columns] for row in value]
+    else:
+        columns = ['字段', '值']
+        rows = list(value.items())
+    lines = ['<!-- asset-table:' + key + ' -->',
+             '| ' + ' | '.join(columns) + ' |',
+             '| ' + ' | '.join('---' for _ in columns) + ' |']
+    lines += ['| ' + ' | '.join(cell(v) for v in row) + ' |' for row in rows]
+    return '\n'.join(lines)
+
+
+def body_records(body):
+    result = {}
+    for match in TABLE_PATTERN.finditer(body):
+        key, content = match.groups()
+        rows = [[c.strip() for c in line.strip().strip('|').split('|')]
+                for line in content.splitlines()]
+        if len(rows) < 2 or not all(re.fullmatch(r':?-+:?', c) for c in rows[1]):
+            raise ValueError('资产记录表格式错误：' + key)
+        columns = rows[0]
+        values = []
+        for row in rows[2:]:
+            if len(row) != len(columns):
+                raise ValueError('资产记录表列数错误：' + key)
+            values.append([uncell(c) for c in row])
+        if key in RECORD_TABLES:
+            fields = {key: [dict(zip(columns, row)) for row in values]}
+        elif key == 'authorization':
+            fields = {key: dict(values)}
+        elif key == 'fields':
+            fields = dict(values)
+        else:
+            raise ValueError('未知资产记录表：' + key)
+        if result.keys() & fields.keys():
+            raise ValueError('正文资产字段重复')
+        result.update(fields)
+    return result
+
+
 def digest(path):
     result = hashlib.sha256()
     with path.open('rb') as stream:
@@ -65,11 +132,37 @@ def read_asset(path):
     metadata = yaml.safe_load(match[1])
     if not isinstance(metadata, dict):
         raise ValueError('frontmatter 必须是映射')
-    return metadata, match[2]
+    records = body_records(match[2])
+    if metadata.keys() & records.keys():
+        raise ValueError('字段不能同时维护于头部与正文')
+    return {**metadata, **records}, match[2]
 
 
 def write_asset(path, data, body):
-    path.write_text('---\n' + yaml.safe_dump(data, allow_unicode=True, sort_keys=False)
+    # Rebuild only marked tables; retain all research prose verbatim.
+    body = TABLE_PATTERN.sub('', body)
+    header = {k: v for k, v in data.items() if k in HEADER_FIELDS}
+    records = {k: v for k, v in data.items() if k not in HEADER_FIELDS}
+    for key, section in [('paper_links', 'Prior Art Assessment'), ('plan_items', 'Research Plan')]:
+        if key in records:
+            block = table(key, records.pop(key))
+            marker = '## ' + section + '\n'
+            if marker in body:
+                body = body.replace(marker, marker + '\n' + block + '\n\n', 1)
+            else:
+                body += '\n\n' + marker + '\n' + block
+    tail = []
+    for key in ['source_refs', 'authorization']:
+        if key in records:
+            tail.append(table(key, records.pop(key)))
+    if records:
+        tail.insert(0, table('fields', records))
+    if tail:
+        if '## 资产关联与核验记录' not in body:
+            body = body.rstrip() + '\n\n## 资产关联与核验记录\n'
+        body = body.rstrip() + '\n\n' + '\n\n'.join(tail) + '\n'
+    body = re.sub(r'\n{3,}', '\n\n', body)
+    path.write_text('---\n' + yaml.safe_dump(header, allow_unicode=True, sort_keys=False)
                     + '---\n' + body)
 
 
@@ -109,6 +202,8 @@ def discover(root):
             continue
         if path.suffix != '.md' and not (path.suffix == '.json' and path.name.startswith('Run-')):
             continue
+        if (relative.parts[0] == 'experiments' and path.name in {'Implement.md', 'Result.md'}):
+            continue
         try:
             assets[relative.as_posix()] = (path, *read_asset(path))
         except (ValueError, yaml.YAMLError) as exc:
@@ -118,7 +213,7 @@ def discover(root):
 
 def canonical_protocol(data, body):
     return {key: value for key, value in data.items()
-            if key not in {'status', 'frozen_manifest'}}, body
+            if key not in {'status', 'frozen_manifest'}}, re.sub(r'\n{3,}', '\n\n', TABLE_PATTERN.sub('', body)).strip()
 
 
 def validate(root):
@@ -184,7 +279,10 @@ def validate(root):
         kind, slug = data.get('asset_type'), data.get('slug')
         if kind not in TYPES or not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', str(slug)):
             fail(name, '对象类型或 slug 不合法')
-        if path.stem != f'{kind}-{slug}':
+        is_experiment_plan = (kind == 'Experiment' and path.name == 'Plan.md'
+                              and path.parent.parent == root / 'experiments'
+                              and path.parent.name == slug)
+        if path.stem != f'{kind}-{slug}' and not is_experiment_plan:
             fail(name, '文件名与类型/slug 不一致')
         identity = (kind, slug)
         if identity in identities:
@@ -327,7 +425,8 @@ def freeze(root, ref):
     _, errors = validate(root)
     if errors:
         raise ValueError('冻结前检查失败：\n' + '\n'.join(errors))
-    dest = root / 'experiments' / 'frozen' / data['slug'] / data['version']
+    dest = (path.parent / 'frozen' / data['version'] if path.name == 'Plan.md'
+            else root / 'experiments' / 'frozen' / data['slug'] / data['version'])
     if dest.exists():
         raise ValueError('冻结版本已存在，不可覆盖')
     sources = []

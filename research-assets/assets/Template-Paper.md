@@ -4,14 +4,6 @@ slug: replace-with-semantic-slug
 title: 替换为描述性标题
 status: discovered
 version: '0.1'
-authors: []
-publication: null
-doi: null
-url: null
-paper_version: null
-attachments: []
-briefs: []
-verification_scope: 尚未核实
 reproduction_status: not-attempted
 ---
 # 替换为描述性标题
@@ -22,17 +14,13 @@ reproduction_status: not-attempted
 
 Pending：记录正式题名、作者、发表与版本、DOI/URL、附件和核验来源；未知字段交代原因，导入简报不等于重新核实元数据。
 
-## 问题与方法
+## 独立阅读报告引用
 
-Pending：解释论文要解决什么问题、核心机制和输入输出、流程/公式、成立假设与关键设计取舍，附原文定位或标明二手来源。
+Pending：链接到独立论文报告及理解所需的具体章节，注明对应论文版本及报告的实际阅读范围。报告独立解释问题、方法、推导、实验与证据，不在本对象复制全文。尚无报告时说明缺口、影响及获取/阅读计划；不以空链接冒充已有报告。
 
-## 作者主张及证据
+## 研究关联入口
 
-Pending：逐条关联作者主张与实验或论证证据。交代数据、模型、基线、指标、样本、主要结果和定位；无实验的论文说明其论证方式。
-
-## 局限
-
-Pending：分清作者承认与当前分析，说明评价边界、替代解释、复现条件和无法推出的结论，避免把未披露机制认定为不存在。
+Pending：引用实际存在的 Claim 关联分析或 Evidence 综合，简述它们各自讨论什么。具体覆盖、差异、可借鉴之处及研究影响由对应分析承载；相对优先级和覆盖状态只在 Claim 维护。尚未开展关联分析时明确说明，不为填模板编造研究意义。
 
 ## 阅读与核验
 
@@ -41,3 +29,17 @@ Pending：明确读到的原文版本与范围、尚未核实内容、复现状�
 ## 修正备注
 
 Pending：记录既知纠错的旧判断、修正依据与影响。若尚无修正，说明当前核验范围，而非暗示内容已经全部正确。
+
+## 资产关联与核验记录
+
+<!-- asset-table:fields -->
+| 字段 | 值 |
+| --- | --- |
+| authors | `[]` |
+| publication | `null` |
+| doi | `null` |
+| url | `null` |
+| paper_version | `null` |
+| attachments | `[]` |
+| briefs | `[]` |
+| verification_scope | 尚未核实 |

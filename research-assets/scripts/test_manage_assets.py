@@ -41,6 +41,24 @@ class AssetWorkflowTests(unittest.TestCase):
     def assert_valid(self):
         self.assertEqual(assets.validate(self.root)[1], [])
 
+    def test_experiment_folder_supports_plan_and_linked_documents(self):
+        target = self.root / 'experiments/test-comparison/Plan.md'
+        target.parent.mkdir()
+        self.protocol.rename(target)
+        implementation = target.parent / 'Implement.md'
+        implementation.write_text('# 实施\n[计划](Plan.md)\n')
+        (target.parent / 'Result.md').write_text('# 结果\n尚未运行。\n')
+        self.assert_valid()
+        discovered, errors = assets.discover(self.root)
+        self.assertEqual(errors, [])
+        self.assertIn('experiments/test-comparison/Plan.md', discovered)
+        self.assertNotIn('experiments/test-comparison/Implement.md', discovered)
+        manifest = assets.freeze(self.root, 'experiments/test-comparison/Plan.md')
+        self.assertTrue(manifest.startswith('experiments/test-comparison/frozen/1.0/'))
+        self.assert_valid()
+        implementation.write_text('[缺失](missing.md)\n')
+        self.assertTrue(assets.validate(self.root)[1])
+
     def test_freeze_preserves_input_and_refuses_overwrite(self):
         manifest_ref = assets.freeze(self.root, 'experiments/Experiment-test-comparison.md')
         manifest = json.loads((self.root / manifest_ref).read_text())
@@ -106,6 +124,31 @@ class AssetWorkflowTests(unittest.TestCase):
         errors = assets.validate(self.root)[1]
         self.assertTrue(any('引用不存在' in error for error in errors))
         self.assertTrue(any('依赖成环' in error for error in errors))
+
+    def test_compact_tables_roundtrip_and_duplicate_fields_rejected(self):
+        data, body = assets.read_asset(self.claim)
+        data['source_refs'] = [{'path': 'a|b', 'locator': '首行\n`代码` & <说明>',
+                                'verification': 'imported-not-reverified'}]
+        assets.write_asset(self.claim, data, body)
+        restored, body = assets.read_asset(self.claim)
+        self.assertEqual(restored, data)
+        header = yaml.safe_load(self.claim.read_text().split('---', 2)[1])
+        self.assertNotIn('plan_items', header)
+        self.assertIn('<!-- asset-table:plan_items -->', body)
+        first = self.claim.read_text()
+        assets.write_asset(self.claim, restored, body)
+        self.assertEqual(self.claim.read_text(), first)
+        self.claim.write_text(first.replace('assessment: pending',
+                                           'assessment: pending\nplan_items: []'))
+        with self.assertRaisesRegex(ValueError, '同时维护'):
+            assets.read_asset(self.claim)
+
+    def test_frozen_body_record_change_detected(self):
+        assets.freeze(self.root, 'experiments/Experiment-test-comparison.md')
+        data, body = assets.read_asset(self.protocol)
+        data['inputs'] = []
+        assets.write_asset(self.protocol, data, body)
+        self.assertTrue(any('协议内容发生变化' in e for e in assets.validate(self.root)[1]))
 
     def test_alias_resolves_historical_reference(self):
         data, body = assets.read_asset(self.overview)

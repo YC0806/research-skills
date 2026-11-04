@@ -4,14 +4,7 @@ slug: replace-with-semantic-slug
 title: 替换为描述性标题
 status: proposed
 version: '0.1'
-objective: null
 assessment: pending
-related_claims: []
-paper_links: []
-plan_items: []
-experiments: []
-evidence: []
-decisions: []
 ---
 # 替换为描述性标题
 
@@ -31,6 +24,10 @@ Pending：区分工程缺口和学术空白。说明已知覆盖、候选剩余�
 
 ## Prior Art Assessment
 
+<!-- asset-table:paper_links -->
+| paper | relation | reading_priority | coverage | review_status |
+| --- | --- | --- | --- | --- |
+
 Pending：对相关 Paper 分别说明机制关联、覆盖依据、差异、局限和核验状态。解释可能怎样支持或挑战主张，不能只列标题。
 
 ## Hypotheses
@@ -38,6 +35,10 @@ Pending：对相关 Paper 分别说明机制关联、覆盖依据、差异、局
 Pending：以语义化标题标记假设，解释机制推测、成立前提、可观察预期、替代解释，以及反驳或收缩条件。未确定阈值说明如何校准。
 
 ## Research Plan
+
+<!-- asset-table:plan_items -->
+| slug | title | purpose | status | depends_on | hypotheses | experiments | decisions |
+| --- | --- | --- | --- | --- | --- | --- | --- |
 
 Pending：plan_items 保存唯一结构化状态；正文解释每项工作的输入、做法、产出、依赖和完成条件，说明为什么这样安排。
 
@@ -52,3 +53,14 @@ Pending：逐项区分已有来源、原始观察和解释，说明对本主张�
 ## Evolution
 
 Pending：记录日期、变化前后、触发依据、影响范围及关联 Decision。不得因文档扩写就将主张状态改为已支持。
+
+## 资产关联与核验记录
+
+<!-- asset-table:fields -->
+| 字段 | 值 |
+| --- | --- |
+| objective | `null` |
+| related_claims | `[]` |
+| experiments | `[]` |
+| evidence | `[]` |
+| decisions | `[]` |

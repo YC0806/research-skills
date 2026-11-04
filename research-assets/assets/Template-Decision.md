@@ -5,9 +5,6 @@ title: 替换为描述性标题
 status: proposed
 version: '0.1'
 level: plan-change
-affected_assets: []
-evidence: []
-authorization: {}
 ---
 # 替换为描述性标题
 
@@ -36,3 +33,15 @@ Pending：说明原状态、新状态、受影响对象、实施步骤、版本�
 ## 影响与历史
 
 Pending：记录剩余问题、风险、后续验证、重新审议条件与日期；重大目标或核心主张变更遵循人工确认边界。
+
+## 资产关联与核验记录
+
+<!-- asset-table:fields -->
+| 字段 | 值 |
+| --- | --- |
+| affected_assets | `[]` |
+| evidence | `[]` |
+
+<!-- asset-table:authorization -->
+| 字段 | 值 |
+| --- | --- |
