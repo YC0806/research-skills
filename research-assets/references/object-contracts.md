@@ -52,6 +52,8 @@ Paper 维护书目、附件、报告引用及核验记录，提供必要的简�
 
 ## 项目布局
 
+Claim 可将共同研究设计放在 claims/support/，由相关 Claim 明确链接与维护责任；这些是 Claim 附属材料，不单独登记资产，仍检查本地引用。仅有比较设想的材料不能登记为 Experiment。每个实施实验的实际方法设计和执行计划统一放在自身 Design.md、Plan.md，不在顶层重复维护；Implement/Result 记录实际过程与结果。
+
 实验按 experiments/<slug>/ 组织，Plan.md 登记 Experiment，Implement.md 记录外部 Git 实施，Result.md 保留结果与统计入口；后两者为支持文档，不单独登记资产。代码由外部 Git 仓库维护；具体布局和多仓库追溯见 [实验与历史](experiments-and-history.md#运行结果与统计产物)。Evidence 承接研究解释，不代替实验统计留存。Dataset 类型仍是待讨论设计，当前未纳入契约或检查器。
 
 当前文档根为 docs/，Overview 与 spec 位于根目录。literature/briefs/ 和 literature/attachments/ 是 Paper 的补充资料，不单独当作有 frontmatter 的资产扫描；仍需检查其本地文档链接。archive/ 只封存，不作为当前资产、引用或实验输入。

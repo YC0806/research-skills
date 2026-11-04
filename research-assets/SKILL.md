@@ -14,6 +14,8 @@ description: 创建、整理、关联与检查研究文档和证据资产，统�
 - 冻结协议、保存 Run 或证据：再读 [实验与历史](references/experiments-and-history.md)。
 - 创建对象时从 `assets/Template-*.md` 或 `Template-Run.json` 选对应模板，仅加载需要的文件。允许 Pending 和空列表，不编造结果。
 
+实验内容标准由同级 research-experiment 指导；资产格式与历史契约由本 Skill 维护。新建或实质重设计实验按需使用 [Design 模板](assets/Template-Experiment-Design.md)、[Plan 模板](assets/Template-Experiment.md)、[Implement 模板](assets/Template-Experiment-Implement.md)、[Result 模板](assets/Template-Experiment-Result.md)。Plan 登记 Experiment；其他三份为该实验的支持文档，不新增资产类型。
+
 ## 操作
 
 1. 定位研究根（本项目为 docs/），检查已有对象。共享 Paper 只建一份，登记独立论文报告及核验信息；报告保持论文中心，不复制其全文到 Paper。Claim 侧展开研究关联分析并保留阅读优先级和覆盖关系。

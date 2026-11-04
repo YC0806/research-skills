@@ -45,6 +45,7 @@ class AssetWorkflowTests(unittest.TestCase):
         target = self.root / 'experiments/test-comparison/Plan.md'
         target.parent.mkdir()
         self.protocol.rename(target)
+        (target.parent / 'Design.md').write_text('# 设计\n[计划](Plan.md)\n')
         implementation = target.parent / 'Implement.md'
         implementation.write_text('# 实施\n[计划](Plan.md)\n')
         (target.parent / 'Result.md').write_text('# 结果\n尚未运行。\n')
@@ -57,6 +58,17 @@ class AssetWorkflowTests(unittest.TestCase):
         self.assertTrue(manifest.startswith('experiments/test-comparison/frozen/1.0/'))
         self.assert_valid()
         implementation.write_text('[缺失](missing.md)\n')
+        self.assertTrue(assets.validate(self.root)[1])
+
+    def test_claim_support_is_not_an_asset_but_links_are_checked(self):
+        support = self.root / 'claims/support/Design-shared.md'
+        support.parent.mkdir()
+        support.write_text('# 共享设计\n[主张](../Claim-test-effect.md)\n')
+        self.assert_valid()
+        discovered, errors = assets.discover(self.root)
+        self.assertEqual(errors, [])
+        self.assertNotIn('claims/support/Design-shared.md', discovered)
+        support.write_text('[缺失](missing.md)\n')
         self.assertTrue(assets.validate(self.root)[1])
 
     def test_freeze_preserves_input_and_refuses_overwrite(self):

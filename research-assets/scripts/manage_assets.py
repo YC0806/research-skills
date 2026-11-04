@@ -200,9 +200,11 @@ def discover(root):
         relative = path.relative_to(root)
         if not path.is_file() or any(part in {'frozen', 'briefs', 'attachments'} for part in relative.parts):
             continue
+        if relative.parts[:2] == ('claims', 'support'):
+            continue
         if path.suffix != '.md' and not (path.suffix == '.json' and path.name.startswith('Run-')):
             continue
-        if (relative.parts[0] == 'experiments' and path.name in {'Implement.md', 'Result.md'}):
+        if (relative.parts[0] == 'experiments' and path.name in {'Design.md', 'Implement.md', 'Result.md'}):
             continue
         try:
             assets[relative.as_posix()] = (path, *read_asset(path))

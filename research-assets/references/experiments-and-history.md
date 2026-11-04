@@ -2,9 +2,9 @@
 
 ## 按实验项组织
 
-每个实验使用 experiments/<实验slug>/，内含 Plan.md、Implement.md、Result.md。Plan.md 是 Experiment 结构化资产，保留 asset_type、slug、状态及关联表；Implement.md 和 Result.md 是该实验的实施与结果文档，不新增资产类型，不单独进入 Registry，但检查本地链接。
+每个实验使用 experiments/<实验slug>/，内含 Plan.md、Implement.md、Result.md；新建或实质重设计实验另提供 Design.md，必要时精确引用共享方法设计但仍须展开本实验的判别逻辑。Plan.md 是 Experiment 结构化资产，保留 asset_type、slug、状态及关联表；Design.md、Implement.md 和 Result.md 是该实验的设计、实施与结果文档，不新增资产类型，不单独进入 Registry，但检查本地链接。
 
-Plan 维护问题、假设、数据、对照、评价及冻结协议。Implement 维护外部 Git 仓库、提交、环境、配置、实现映射、偏离及复现步骤，源码仍在外部仓库。Result 保留运行结果、统计、表图引用与结果局限；未运行时明确无结果，不预填数字。所有运行和产物从属于该实验，不再按全局 runs/outputs/results 组织。
+Design 维护研究问题、机制、对照识别、独立真值及结论边界；方法充分性与阶段验收按 research-experiment 的引用规范执行。Plan 维护问题、假设、数据、对照、评价及冻结协议。Implement 维护外部 Git 仓库、提交、环境、配置、实现映射、偏离及复现步骤，源码仍在外部仓库。Result 保留运行结果、统计、表图引用与结果局限；未运行时明确无结果，不预填数字。所有运行和产物从属于该实验，不再按全局 runs/outputs/results 组织。
 
 实验目录可按需增加 runs/、outputs/、statistics/<分析版本>/ 和 frozen/<协议版本>/。Plan 冻结后不追加实施历史和结果，分别写 Implement 与 Result。Result 是入口，底层原始输出和版本化统计独立保存且不能覆盖。
 
