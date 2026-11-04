@@ -35,7 +35,7 @@ Overview 位于 docs/ 根目录。archive/ 仅封存，不能作为当前引用�
 ```bash
 python3 skills/research-assets/scripts/manage_assets.py check docs
 python3 skills/research-assets/scripts/manage_assets.py index docs
-python3 skills/research-assets/scripts/manage_assets.py freeze docs experiments/example/Plan.md
+python3 skills/research-assets/scripts/manage_assets.py freeze docs experiments/example/Plan-example.md
 ```
 
 freeze 创建协议、输入和校验和快照并将原协议标为 protocol-frozen；已存在版本不覆盖。冻结不代表已运行，也不代替 Git、备份或可信归档。

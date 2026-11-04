@@ -71,6 +71,34 @@ class AssetWorkflowTests(unittest.TestCase):
         support.write_text('[缺失](missing.md)\n')
         self.assertTrue(assets.validate(self.root)[1])
 
+    def test_named_experiment_documents_freeze_and_track_design(self):
+        item = self.root / 'experiments/test-comparison'
+        item.mkdir()
+        plan = item / 'Plan-test-comparison.md'
+        self.protocol.rename(plan)
+        design = item / 'Design-test-comparison.md'
+        design.write_text('# 设计\n固定方法。\n')
+        (item / 'Implement-test-comparison.md').write_text('# 实施\n')
+        result = item / 'Result-test-comparison.md'
+        result.write_text('# 结果\n[计划](Plan-test-comparison.md)\n')
+        data, body = assets.read_asset(plan)
+        data['inputs'].append(design.relative_to(self.root).as_posix())
+        assets.write_asset(plan, data, body)
+        self.assert_valid()
+        manifest = assets.freeze(self.root, plan.relative_to(self.root).as_posix())
+        self.assertTrue(manifest.startswith('experiments/test-comparison/frozen/1.0/'))
+        self.assert_valid()
+        frozen = json.loads((self.root / manifest).read_text())
+        self.assertTrue(any(f['source'].endswith('Design-test-comparison.md') for f in frozen['files']))
+        result.write_text('[缺失](missing.md)\n')
+        self.assertTrue(assets.validate(self.root)[1])
+
+    def test_named_plan_must_match_slug(self):
+        item = self.root / 'experiments/test-comparison'
+        item.mkdir()
+        self.protocol.rename(item / 'Plan-wrong-name.md')
+        self.assertTrue(any('文件名与类型/slug' in e for e in assets.validate(self.root)[1]))
+
     def test_freeze_preserves_input_and_refuses_overwrite(self):
         manifest_ref = assets.freeze(self.root, 'experiments/Experiment-test-comparison.md')
         manifest = json.loads((self.root / manifest_ref).read_text())

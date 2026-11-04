@@ -204,7 +204,10 @@ def discover(root):
             continue
         if path.suffix != '.md' and not (path.suffix == '.json' and path.name.startswith('Run-')):
             continue
-        if (relative.parts[0] == 'experiments' and path.name in {'Design.md', 'Implement.md', 'Result.md'}):
+        if (relative.parts[0] == 'experiments'
+                and (path.name in {'Design.md', 'Implement.md', 'Result.md'}
+                     or path.name in {f'{kind}-{path.parent.name}.md'
+                                      for kind in ('Design', 'Implement', 'Result')})):
             continue
         try:
             assets[relative.as_posix()] = (path, *read_asset(path))
@@ -281,7 +284,7 @@ def validate(root):
         kind, slug = data.get('asset_type'), data.get('slug')
         if kind not in TYPES or not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', str(slug)):
             fail(name, '对象类型或 slug 不合法')
-        is_experiment_plan = (kind == 'Experiment' and path.name == 'Plan.md'
+        is_experiment_plan = (kind == 'Experiment' and path.name in {'Plan.md', f'Plan-{slug}.md'}
                               and path.parent.parent == root / 'experiments'
                               and path.parent.name == slug)
         if path.stem != f'{kind}-{slug}' and not is_experiment_plan:
@@ -427,7 +430,7 @@ def freeze(root, ref):
     _, errors = validate(root)
     if errors:
         raise ValueError('冻结前检查失败：\n' + '\n'.join(errors))
-    dest = (path.parent / 'frozen' / data['version'] if path.name == 'Plan.md'
+    dest = (path.parent / 'frozen' / data['version'] if path.name in {'Plan.md', f"Plan-{data['slug']}.md"}
             else root / 'experiments' / 'frozen' / data['slug'] / data['version'])
     if dest.exists():
         raise ValueError('冻结版本已存在，不可覆盖')

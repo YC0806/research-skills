@@ -2,7 +2,7 @@
 
 ## 按实验项组织
 
-每个实验使用 experiments/<实验slug>/，内含 Plan.md、Implement.md、Result.md；新建或实质重设计实验另提供 Design.md，必要时精确引用共享方法设计但仍须展开本实验的判别逻辑。Plan.md 是 Experiment 结构化资产，保留 asset_type、slug、状态及关联表；Design.md、Implement.md 和 Result.md 是该实验的设计、实施与结果文档，不新增资产类型，不单独进入 Registry，但检查本地链接。
+每个实验使用 experiments/<实验slug>/，内含 Plan-<实验slug>.md、Implement-<实验slug>.md、Result-<实验slug>.md；新建或实质重设计实验另提供 Design-<实验slug>.md，必要时精确引用共享方法设计但仍须展开本实验的判别逻辑。Plan-<实验slug>.md 是 Experiment 结构化资产，保留 asset_type、slug、状态及关联表；Design-<实验slug>.md、Implement-<实验slug>.md 和 Result-<实验slug>.md 是该实验的设计、实施与结果文档，不新增资产类型，不单独进入 Registry，但检查本地链接。
 
 Design 维护研究问题、机制、对照识别、独立真值及结论边界；方法充分性与阶段验收按 research-experiment 的引用规范执行。Plan 维护问题、假设、数据、对照、评价及冻结协议。Implement 维护外部 Git 仓库、提交、环境、配置、实现映射、偏离及复现步骤，源码仍在外部仓库。Result 保留运行结果、统计、表图引用与结果局限；未运行时明确无结果，不预填数字。所有运行和产物从属于该实验，不再按全局 runs/outputs/results 组织。
 
@@ -30,7 +30,7 @@ running 阶段 exit_status、raw_output_location、raw_output_sha256 可以为 n
 
 ## 运行结果与统计产物
 
-运行结果和统计保留在对应实验的 Result.md 及其引用产物中：原始输出位于 experiments/<slug>/outputs/<运行名>/，逐任务评分、聚合表、效果量、区间、成本统计及图表位于 experiments/<slug>/statistics/<分析版本>/，Run 位于同实验 runs/。目录按需创建，不生成虚假运行。Result.md 是普通支持文档，由检查器核对链接，不新增 Result 资产类型。
+运行结果和统计保留在对应实验的 Result-<实验slug>.md 及其引用产物中：原始输出位于 experiments/<slug>/outputs/<运行名>/，逐任务评分、聚合表、效果量、区间、成本统计及图表位于 experiments/<slug>/statistics/<分析版本>/，Run 位于同实验 runs/。目录按需创建，不生成虚假运行。Result-<实验slug>.md 是普通支持文档，由检查器核对链接，不新增 Result 资产类型。
 
 每份统计定位纳入 Run、原始输出及哈希、数据快照、分母和排除项、分析配置、外部分析代码仓库与 commit。分析重算创建新版本目录，保留旧输出；冻结协议不追加结果。大体积远程产物在 experiments 内保留位置及哈希清单，Run 的输出引用继续遵循既有路径和哈希契约。
 
@@ -43,3 +43,6 @@ Evidence 解释 experiments 中保留的结果和统计，可以引用关键数�
 Evidence 指向实际 Run 或核验范围明确的 Paper，分别写观察、统计、解释、替代解释和适用范围。多份简报不是独立来源，单次提升不是充分证明。
 
 计划变化记录 Decision 的前后差异和依据；目标和核心立场变更保持 proposed，直到取得研究者确认。授权记录真实会话或文档来源。探索数据产生的假设，应通过后续独立数据验证。
+
+
+2026-11-04 命名更新：每项实验的四份文档统一为 Design-<实验slug>.md、Plan-<实验slug>.md、Implement-<实验slug>.md、Result-<实验slug>.md，仍保留在该实验目录。Plan 的 asset_type 仍为 Experiment，不新增类型；检查器兼容旧名并将新名协议冻结到该实验 frozen/。Plan 维护预定工作、候选选型、依赖和验收；Implement 接收已核查能力、已作技术决策、外部代码和真实执行事实，未做的事项不得写成完成。
