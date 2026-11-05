@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import html
 import json
+import os
 import re
 import shutil
 import sys
@@ -190,14 +191,37 @@ def headings(body):
     return result
 
 
+def asset_ref(root, path):
+    """Registry references remain relative to docs, including sibling experiments."""
+    return Path(os.path.relpath(path, root)).as_posix()
+
+
+def experiment_workspaces(root):
+    if root.name != 'docs':
+        return []
+    return sorted(p for p in root.parent.glob('exp-*')
+                  if p.is_dir() and not p.is_symlink()
+                  and re.fullmatch(r'exp-[a-z0-9]+(?:-[a-z0-9]+)*', p.name))
+
+
+def workspace_for(root, path):
+    for workspace in experiment_workspaces(root):
+        if path.resolve().is_relative_to(workspace.resolve()):
+            return workspace
+    return None
+
+
 def discover(root):
     assets, errors = {}, []
     candidates = [path for path in root.glob('*.md')
                   if path.name.split('-', 1)[0] in TYPES]
     for folder in ['overview', 'claims', 'literature', 'experiments', 'evidence', 'decisions']:
         candidates.extend((root / folder).rglob('*'))
+    for workspace in experiment_workspaces(root):
+        candidates.extend((workspace / 'docs').glob('Plan*.md'))
+        candidates.extend((workspace / 'runs').rglob('Run-*.json'))
     for path in sorted(candidates):
-        relative = path.relative_to(root)
+        relative = Path(asset_ref(root, path))
         if not path.is_file() or any(part in {'frozen', 'briefs', 'attachments'} for part in relative.parts):
             continue
         if relative.parts[:2] == ('claims', 'support'):
@@ -285,8 +309,11 @@ def validate(root):
         if kind not in TYPES or not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', str(slug)):
             fail(name, '对象类型或 slug 不合法')
         is_experiment_plan = (kind == 'Experiment' and path.name in {'Plan.md', f'Plan-{slug}.md'}
-                              and path.parent.parent == root / 'experiments'
-                              and path.parent.name == slug)
+                              and ((path.parent.parent == root / 'experiments'
+                                    and path.parent.name == slug)
+                                   or (path.parent.name == 'docs'
+                                       and path.parent.parent in experiment_workspaces(root)
+                                       and path.parent.parent.name == 'exp-' + str(slug))))
         if path.stem != f'{kind}-{slug}' and not is_experiment_plan:
             fail(name, '文件名与类型/slug 不一致')
         identity = (kind, slug)
@@ -401,8 +428,14 @@ def validate(root):
                     except OSError as exc:
                         fail(name, str(exc))
     # Briefs and specs are supporting documents, not indexed objects; still check their links.
-    for path in sorted(root.rglob('*.md')):
-        relative = path.relative_to(root)
+    documents = list(root.rglob('*.md'))
+    for workspace in experiment_workspaces(root):
+        # Documents and model notes, not dependency trees or downloaded raw data.
+        documents.extend(workspace.glob('*.md'))
+        for folder in ['docs', 'ontologies', 'analysis', 'data/manifests', 'data/checks']:
+            documents.extend((workspace / folder).rglob('*.md'))
+    for path in sorted(documents):
+        relative = Path(asset_ref(root, path))
         if any(part in {'archive', 'frozen'} for part in relative.parts):
             continue
         if relative.as_posix() not in assets:
@@ -415,7 +448,9 @@ def validate(root):
 def freeze(root, ref):
     root = root.resolve()
     path = resolve(root, ref, {})
-    path.relative_to(root)
+    workspace = workspace_for(root, path)
+    if workspace is None:
+        path.relative_to(root)
     data, body = read_asset(path)
     if data.get('asset_type') != 'Experiment' or data.get('status') != 'draft':
         raise ValueError('只能冻结 Experiment 草案')
@@ -430,34 +465,41 @@ def freeze(root, ref):
     _, errors = validate(root)
     if errors:
         raise ValueError('冻结前检查失败：\n' + '\n'.join(errors))
-    dest = (path.parent / 'frozen' / data['version'] if path.name in {'Plan.md', f"Plan-{data['slug']}.md"}
+    dest = (workspace / 'frozen' / data['version'] if workspace else
+            path.parent / 'frozen' / data['version'] if path.name in {'Plan.md', f"Plan-{data['slug']}.md"}
             else root / 'experiments' / 'frozen' / data['slug'] / data['version'])
     if dest.exists():
         raise ValueError('冻结版本已存在，不可覆盖')
     sources = []
     for ref in data['inputs']:
         source = resolve(root, ref, {})
-        relative = source.relative_to(root)
+        # Snapshot paths must never contain '..' even when source refs do.
+        if source.is_relative_to(root):
+            relative = source.relative_to(root)
+        elif workspace_for(root, source):
+            relative = Path('workspace') / source.relative_to(root.parent)
+        else:
+            raise ValueError('输入不在研究根或受管理的实验目录内：' + ref)
         if not source.is_file():
             raise ValueError('输入不是文件：' + ref)
         sources.append((source, relative))
     dest.parent.mkdir(parents=True, exist_ok=True)
     stage = Path(tempfile.mkdtemp(prefix='.freeze-', dir=dest.parent))
     try:
-        manifest_ref = (dest / 'Manifest-protocol.json').relative_to(root).as_posix()
+        manifest_ref = asset_ref(root, dest / 'Manifest-protocol.json')
         frozen_data = dict(data, status='protocol-frozen', frozen_manifest=manifest_ref)
         write_asset(stage / path.name, frozen_data, body)
-        files = [{'source': path.relative_to(root).as_posix(),
-                  'snapshot': (dest / path.name).relative_to(root).as_posix(),
+        files = [{'source': asset_ref(root, path),
+                  'snapshot': asset_ref(root, dest / path.name),
                   'sha256': digest(stage / path.name)}]
         for source, relative in sources:
             target = stage / 'inputs' / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, target)
-            files.append({'source': relative.as_posix(),
-                          'snapshot': (dest / 'inputs' / relative).relative_to(root).as_posix(),
+            files.append({'source': asset_ref(root, source),
+                          'snapshot': asset_ref(root, dest / 'inputs' / relative),
                           'sha256': digest(target)})
-        manifest = {'experiment': path.relative_to(root).as_posix(),
+        manifest = {'experiment': asset_ref(root, path),
                     'protocol_version': data['version'],
                     'timestamp': datetime.now(timezone.utc).isoformat(),
                     'protocol_snapshot': files[0]['snapshot'], 'files': files}

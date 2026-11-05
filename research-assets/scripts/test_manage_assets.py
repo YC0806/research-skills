@@ -223,6 +223,82 @@ class AssetWorkflowTests(unittest.TestCase):
         assets.write_asset(self.claim, data, body)
         self.assertTrue(any('不能依赖封存材料' in e for e in assets.validate(self.root)[1]))
 
+    def make_workspace(self):
+        project = self.root
+        docs = project / 'docs'
+        docs.mkdir()
+        for child in list(project.iterdir()):
+            if child != docs:
+                child.rename(docs / child.name)
+        self.root = docs
+        workspace = project / 'exp-test-comparison'
+        (workspace / 'docs').mkdir(parents=True)
+        (workspace / 'configs').mkdir()
+        self.protocol = workspace / 'docs/Plan.md'
+        (docs / 'experiments/Experiment-test-comparison.md').rename(self.protocol)
+        self.config = workspace / 'configs/input.json'
+        self.config.write_text('{"fixed":true}\n')
+        self.design = workspace / 'docs/Design.md'
+        self.design.write_text('# 设计\n固定机制。\n')
+        data, body = assets.read_asset(self.protocol)
+        data['inputs'] = [assets.asset_ref(docs, self.config), assets.asset_ref(docs, self.design)]
+        assets.write_asset(self.protocol, data, body)
+        (workspace / 'README.md').write_text('[协议](docs/Plan.md)\n')
+        return workspace
+
+    def test_root_workspace_discovery_index_references_and_supporting_links(self):
+        workspace = self.make_workspace()
+        self.assert_valid()
+        found, _ = assets.discover(self.root)
+        self.assertIn('../exp-test-comparison/docs/Plan.md', found)
+        self.assertNotIn('../exp-test-comparison/docs/Design.md', found)
+        (self.root / 'Registry-assets.yaml').write_text(yaml.safe_dump({'aliases': {
+            'experiments/Experiment-test-comparison.md': '../exp-test-comparison/docs/Plan.md'}}))
+        self.assert_valid()
+        (workspace / 'README.md').write_text('[缺失](missing.md)\n')
+        self.assertTrue(any('引用不存在' in e for e in assets.validate(self.root)[1]))
+
+    def test_workspace_freeze_and_failed_run_preserve_hash_checks(self):
+        workspace = self.make_workspace()
+        manifest_ref = assets.freeze(self.root, '../exp-test-comparison/docs/Plan.md')
+        self.assertEqual(manifest_ref, '../exp-test-comparison/frozen/1.0/Manifest-protocol.json')
+        manifest_path = self.root / manifest_ref
+        manifest = json.loads(manifest_path.read_text())
+        for entry in manifest['files']:
+            self.assertTrue((self.root / entry['snapshot']).resolve().is_relative_to(manifest_path.parent.resolve()))
+        self.assert_valid()
+        log = workspace / 'runs/failed/output.txt'
+        log.parent.mkdir(parents=True)
+        log.write_text('failure retained\n')
+        run = workspace / 'runs/Run-failure.json'
+        run.write_text(json.dumps(dict(asset_type='Run', slug='failure', title='失败',
+            status='failed', version='1.0', experiment='../exp-test-comparison/docs/Plan.md',
+            protocol_version='1.0', protocol_manifest=manifest_ref, git_commit='a'*40,
+            config_hash=assets.digest(self.config), dataset_snapshot='synthetic',
+            model_version='not-applicable', seed=None, timestamp='2026-11-05T00:00:00Z',
+            environment={}, raw_output_location=assets.asset_ref(self.root, log),
+            raw_output_sha256=assets.digest(log), exit_status=1)))
+        self.assert_valid()
+        log.write_text('modified')
+        self.assertTrue(any('原始输出校验和不一致' in e for e in assets.validate(self.root)[1]))
+        snapshot = self.root / manifest['files'][1]['snapshot']
+        snapshot.write_text('changed')
+        self.assertTrue(any('快照被修改' in e for e in assets.validate(self.root)[1]))
+
+    def test_workspace_slug_mismatch_and_outside_input_rejected(self):
+        workspace = self.make_workspace()
+        data, body = assets.read_asset(self.protocol)
+        data['slug'] = 'wrong-slug'
+        assets.write_asset(self.protocol, data, body)
+        self.assertTrue(any('文件名与类型/slug' in e for e in assets.validate(self.root)[1]))
+        data['slug'] = 'test-comparison'
+        outside = self.root.parent / 'unmanaged.txt'
+        outside.write_text('outside managed inputs')
+        data['inputs'].append('../unmanaged.txt')
+        assets.write_asset(self.protocol, data, body)
+        with self.assertRaisesRegex(ValueError, '输入不在研究根'):
+            assets.freeze(self.root, '../exp-test-comparison/docs/Plan.md')
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -18,13 +18,13 @@ description: 创建、整理、关联与检查研究文档和证据资产，统�
 
 ## 操作
 
-1. 定位研究根（本项目为 docs/），检查已有对象。共享 Paper 只建一份，登记独立论文报告及核验信息；报告保持论文中心，不复制其全文到 Paper。Claim 侧展开研究关联分析并保留阅读优先级和覆盖关系。
+1. 定位研究文档/索引根（本项目为 docs/）及同级 exp-* 实验工作区，检查已有对象。共享 Paper 只建一份，登记独立论文报告及核验信息；报告保持论文中心，不复制其全文到 Paper。Claim 侧展开研究关联分析并保留阅读优先级和覆盖关系。
 2. 使用类型前缀与描述式 slug。frontmatter 只保留身份与必要状态，研究计划、关联及核验信息使用正文记录表（见对象契约）。记录表中的资产路径相对研究根，普通正文 Markdown 链接相对当前文件。不猜测不存在的关联。
 3. 导入历史材料时保留原文件，记录来源定位、日期及核验范围。导入不等于重新核实；历史代号不自动成为新对象名称。
 4. 按研究授权更新内容，保持事实、分析、假设和决定分离；资产整理本身不决定研究方向。研究文档充分展开论证与操作细节，不能只填章节名、结论和状态；Pending 要说明缺口、影响和核实路径。Skills 入口按需加载的方式不限制产出文档的详细程度。
 5. 完成后先 check，再 index。重命名修复全部引用并在 Registry-assets.yaml 的 aliases 保留旧路径；索引中的资产状态不手工维护。
 
-Overview 位于 docs/ 根目录。archive/ 仅封存，不能作为当前引用或输入；退役材料中的必要设计应先转入当前对象。论文简报与 PDF 分别放在 literature/briefs/、literature/attachments/，不单独登记为结构化资产，但仍检查简报链接。
+实验在项目根 exp-<slug>/ 内集中管理 docs/、src/、configs/、data/、ontologies/、runs/、analysis/ 和 tests/。只有 docs/Plan.md 作为 Experiment 登记，工作区说明文档仅检查链接；索引和记录表路径仍相对 docs/。Overview 位于 docs/ 根目录。archive/ 仅封存，不能作为当前引用或输入；退役材料中的必要设计应先转入当前对象。论文简报与 PDF 分别放在 literature/briefs/、literature/attachments/，不单独登记为结构化资产，但仍检查简报链接。
 
 ## 工具
 
@@ -35,7 +35,7 @@ Overview 位于 docs/ 根目录。archive/ 仅封存，不能作为当前引用�
 ```bash
 python3 skills/research-assets/scripts/manage_assets.py check docs
 python3 skills/research-assets/scripts/manage_assets.py index docs
-python3 skills/research-assets/scripts/manage_assets.py freeze docs experiments/example/Plan-example.md
+python3 skills/research-assets/scripts/manage_assets.py freeze docs ../exp-example/docs/Plan.md
 ```
 
 freeze 创建协议、输入和校验和快照并将原协议标为 protocol-frozen；已存在版本不覆盖。冻结不代表已运行，也不代替 Git、备份或可信归档。

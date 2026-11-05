@@ -2,7 +2,7 @@
 
 ## 共同字段和路径
 
-Markdown 资产使用 YAML frontmatter，必填 asset_type、slug、title、status、version。version 使用字符串。文件名一般为 `<asset_type>-<slug>.md`；Experiment 新布局为 `experiments/<slug>/Plan-<实验slug>.md`，目录名和文件后缀须与 slug 一致；Plan.md 等旧名称仅兼容已有记录，新文档统一使用带实验 slug 的名称；Run 为 JSON。类型为 Overview、Claim、Paper、Experiment、Evidence、Decision、Run。
+Markdown 资产使用 YAML frontmatter，必填 asset_type、slug、title、status、version。version 使用字符串。文件名一般为 `<asset_type>-<slug>.md`；Experiment 使用项目根 `exp-<slug>/docs/Plan.md`，目录名必须与 slug 一致；Design.md、Implement.md、Result.md 是同目录支持文档。旧 `docs/experiments/<slug>/Plan-<slug>.md` 等布局继续兼容；Run 为 JSON。类型为 Overview、Claim、Paper、Experiment、Evidence、Decision、Run。
 
 头部仅保留身份和必要状态字段：共同五字段，以及适用时的 assessment、mode、level、reproduction_status、frozen_manifest。其他对象字段移入正文的资产记录表；字段集合和语义保持不变，不重复维护。记录表中的资产路径相对研究根，可以带标题锚点；普通正文 Markdown 链接相对当前文件。旧来源以 source_refs 列表记录，每项有 path、locator、verification；导入再记 imported_on。未重新核对时用 imported-not-reverified。未知元数据使用 null/空列表并说明，不填造。
 
@@ -52,11 +52,11 @@ Paper 维护书目、附件、报告引用及核验记录，提供必要的简�
 
 ## 项目布局
 
-Claim 可将共同研究设计放在 claims/support/，由相关 Claim 明确链接与维护责任；这些是 Claim 附属材料，不单独登记资产，仍检查本地引用。仅有比较设想的材料不能登记为 Experiment。每个实施实验的实际方法设计和执行计划统一放在自身 Design-<实验slug>.md、Plan-<实验slug>.md，不在顶层重复维护；Implement/Result 记录实际过程与结果。
+Claim 可将共同研究设计放在 claims/support/，由相关 Claim 明确链接与维护责任；这些是 Claim 附属材料，不单独登记资产，仍检查本地引用。仅有比较设想的材料不能登记为 Experiment。每个实施实验的方法设计和执行计划统一放在项目根 exp-<slug>/docs/Design.md、Plan.md，不在顶层重复维护；Implement/Result 记录实际过程与结果。
 
-实验按 experiments/<slug>/ 组织，Plan-<实验slug>.md 登记 Experiment，Implement-<实验slug>.md 记录外部 Git 实施，Result-<实验slug>.md 保留结果与统计入口；后两者为支持文档，不单独登记资产。代码由外部 Git 仓库维护；具体布局和多仓库追溯见 [实验与历史](experiments-and-history.md#运行结果与统计产物)。Evidence 承接研究解释，不代替实验统计留存。Dataset 类型仍是待讨论设计，当前未纳入契约或检查器。
+实验按项目根 exp-<slug>/ 组织，docs/Plan.md 登记 Experiment，docs/Implement.md 记录实施，docs/Result.md 为结果与统计入口；支持文档不单独登记资产。代码、配置、数据清单、本体和运行产物在同一实验工作区管理并由本项目 Git 追溯；通用上游组件可保留独立仓库。具体布局和多仓库追溯见 [实验与历史](experiments-and-history.md#运行结果与统计产物)。Evidence 承接研究解释，不代替实验统计留存。Dataset 类型仍是待讨论设计，当前未纳入契约或检查器。
 
-当前文档根为 docs/，Overview 与 spec 位于根目录。literature/briefs/ 和 literature/attachments/ 是 Paper 的补充资料，不单独当作有 frontmatter 的资产扫描；仍需检查其本地文档链接。archive/ 只封存，不作为当前资产、引用或实验输入。
+跨实验研究文档及索引根仍为 docs/，Overview 与 spec 位于其中。记录表及 Registry 的路径仍相对 docs/，实验引用形如 ../exp-<slug>/docs/Plan.md，不在 docs/ 复制第二份 Plan。literature/briefs/ 和 literature/attachments/ 是 Paper 的补充资料，不单独当作有 frontmatter 的资产扫描；仍需检查其本地文档链接。archive/ 只封存，不作为当前资产、引用或实验输入。
 
 ## 正文记录表格式
 
