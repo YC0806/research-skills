@@ -17,11 +17,11 @@
 
 Skills 不注册为可自动发现的 Claude Skills，由研究项目的根 AGENTS.md 按任务显式读取对应文件并遵循其流程：探索读 research-explore，实验读 research-experiment，复盘读 research-review，资产操作读 research-assets。
 
-要求本仓库与研究项目同级检出（`../research-skills/`）。检查工具依赖 Python 3 与 PyYAML（见 `research-assets/scripts/requirements.txt`），从研究项目根执行：
+本仓库检出在 Skills 集合目录内（与研究项目同级时为 `../Skills/research-skills/`），检出位置不同则相应替换路径。检查工具依赖 Python 3 与 PyYAML（见 `research-assets/scripts/requirements.txt`），从研究项目根执行：
 
 ```bash
-python3 ../research-skills/research-assets/scripts/manage_assets.py check docs   # 校验资产结构、路径与校验和
-python3 ../research-skills/research-assets/scripts/manage_assets.py index docs   # 从 frontmatter 重建 Registry
+python3 ../Skills/research-skills/research-assets/scripts/manage_assets.py check docs   # 校验资产结构、路径与校验和
+python3 ../Skills/research-skills/research-assets/scripts/manage_assets.py index docs   # 从 frontmatter 重建 Registry
 ```
 
 系统设计全文见 ATE 项目 `docs/Spec-research-skills-system.md`。

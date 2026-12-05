@@ -30,12 +30,12 @@ description: 创建、整理、关联与检查研究文档和证据资产，统�
 
 依赖 Python 3 和 scripts/requirements.txt 中的 PyYAML。缺依赖时使用现有可用环境或明确报告，不静默跳过。
 
-在研究项目根执行（本仓库与项目同级检出为 ../research-skills/，检出位置不同则相应替换路径）：
+在研究项目根执行（本仓库检出在 Skills 集合目录内，与研究项目同级时为 ../Skills/research-skills/，检出位置不同则相应替换路径）：
 
 ```bash
-python3 ../research-skills/research-assets/scripts/manage_assets.py check docs
-python3 ../research-skills/research-assets/scripts/manage_assets.py index docs
-python3 ../research-skills/research-assets/scripts/manage_assets.py freeze docs ../exp-example/docs/Plan.md
+python3 ../Skills/research-skills/research-assets/scripts/manage_assets.py check docs
+python3 ../Skills/research-skills/research-assets/scripts/manage_assets.py index docs
+python3 ../Skills/research-skills/research-assets/scripts/manage_assets.py freeze docs ../exp-example/docs/Plan.md
 ```
 
 freeze 创建协议、输入和校验和快照并将原协议标为 protocol-frozen；已存在版本不覆盖。冻结不代表已运行，也不代替 Git、备份或可信归档。
