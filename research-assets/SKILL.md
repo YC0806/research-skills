@@ -1,43 +1,21 @@
 ---
 name: research-assets
-description: 创建、整理、关联与检查研究文档和证据资产，统一模板、索引、协议冻结、运行记录及归档。其他研究 Skills 持久化时读取本 Skill；不替代研究判断。
+description: Research Skills v2 系列的研究资产整理入口。已有材料明确给出结论时，可直接写入 Record、更新 Page，并按原文纠正页面表述。也用于迁移历史材料、核查和修复引用。需要形成新的研究判断或裁决证据冲突时用 research-knowledge，实验设计或指标重算用 research-experiment。
 ---
 
-# 研究资产
+# 研究资产整理
 
-维护研究记录，使下一次会话可恢复问题、依据、版本与未决事项。项目 AGENTS.md 和 spec 是上层约束；资产是事实来源，索引由脚本生成。
+从用户指定的材料、目标空间和交付开始。一次可以只整理一条笔记、只检查链接，或迁移一批历史记录。先读随包的[共享知识规范](references/knowledge-contract.md)，按其中的字段、追加规则与回读要求操作。仅要求检查或草稿时，返回核对结果或拟写内容。
 
-## 按需读取
+| 整理任务 | 操作与判断 |
+| --- | --- |
+| 归档笔记或已审定报告 | 定位原文、版本和相关记录，按独立引用价值组织正文。同版资料复用 Source，不同时间的解读分别保留。沿用原作者判断、限制和核实范围。 |
+| 迁移历史材料 | 用原仓库提交、路径、章节或原页面链接标识材料。保留发生日期和导入日期，按批次记录旧位置、目标永久链接及未完成项。重跑先查对照与目标内容；保留原始文件和冻结证据。 |
+| 整理专题 Page | 找出已采纳的认识及其 Record，将同主题的重复表述合并到相应段落。材料互相冲突时保留双方依据和待决点；把是否改变研究路线留作独立判断。 |
+| 核查或修复引用 | 从具体结论追到 Record、原文或运行清单，核对版本及对应段落。只有能确认同一材料时才替换断链；列出无法定位、权限受限或证据范围不匹配的条目。 |
 
-- 创建、关联、迁移或重命名资产：读 [对象契约](references/object-contracts.md)。
-- 撰写、实质修订或评审研究文档：读 [文档充分性标准](references/document-depth.md)，按对象类型检查背景、依据、方法、边界与未决事项是否足以支持独立阅读和后续工作。
-- 冻结协议、保存 Run 或证据：再读 [实验与历史](references/experiments-and-history.md)。
-- 创建对象时从 `assets/Template-*.md` 或 `Template-Run.json` 选对应模板，仅加载需要的文件。允许 Pending 和空列表，不编造结果。
+遇到疑似重复条目时先核对材料身份、版本和正文。可以为后续引用选定已有条目，保留对其他历史记录的定位。迁移中断时从已核实的对照继续；写入超时按共享规范核对目标，避免重复建档。
 
-实验内容标准由同级 research-experiment 指导；资产格式与历史契约由本 Skill 维护。新建或实质重设计实验按需使用 [Design 模板](assets/Template-Experiment-Design.md)、[Plan 模板](assets/Template-Experiment.md)、[Implement 模板](assets/Template-Experiment-Implement.md)、[Result 模板](assets/Template-Experiment-Result.md)。Plan 登记 Experiment；其他三份为该实验的支持文档，不新增资产类型。
+已完成的分析可以直接归档。若请求还要求裁决冲突，向 `research-knowledge` 提供争点及来源；若还要求重算指标，向 `research-experiment` 提供表格、Run 和分析版本。取得结论后复用其记录链接。仅要求整理时，将这些问题列入待核实项即可。
 
-## 操作
-
-1. 定位研究文档/索引根（本项目为 docs/）及同级 exp-* 实验工作区，检查已有对象。共享 Paper 只建一份，登记独立论文报告及核验信息；报告保持论文中心，不复制其全文到 Paper。Claim 侧展开研究关联分析并保留阅读优先级和覆盖关系。
-2. 使用类型前缀与描述式 slug。frontmatter 只保留身份与必要状态，研究计划、关联及核验信息使用正文记录表（见对象契约）。记录表中的资产路径相对研究根，普通正文 Markdown 链接相对当前文件。不猜测不存在的关联。
-3. 导入历史材料时保留原文件，记录来源定位、日期及核验范围。导入不等于重新核实；历史代号不自动成为新对象名称。
-4. 按研究授权更新内容，保持事实、分析、假设和决定分离；资产整理本身不决定研究方向。研究文档充分展开论证与操作细节，不能只填章节名、结论和状态；Pending 要说明缺口、影响和核实路径。Skills 入口按需加载的方式不限制产出文档的详细程度。
-5. 完成后先 check，再 index。重命名修复全部引用并在 Registry-assets.yaml 的 aliases 保留旧路径；索引中的资产状态不手工维护。
-
-实验在项目根 exp-<slug>/ 内集中管理 docs/、src/、configs/、data/、ontologies/、runs/、analysis/ 和 tests/。只有 docs/Plan.md 作为 Experiment 登记，工作区说明文档仅检查链接；索引和记录表路径仍相对 docs/。Overview 位于 docs/ 根目录。archive/ 仅封存，不能作为当前引用或输入；退役材料中的必要设计应先转入当前对象。论文简报与 PDF 分别放在 literature/briefs/、literature/attachments/，不单独登记为结构化资产，但仍检查简报链接。
-
-## 工具
-
-依赖 Python 3 和 scripts/requirements.txt 中的 PyYAML。缺依赖时使用现有可用环境或明确报告，不静默跳过。
-
-在研究项目根执行（本仓库检出在 Skills 集合目录内，与研究项目同级时为 ../Skills/research-skills/，检出位置不同则相应替换路径）：
-
-```bash
-python3 ../Skills/research-skills/research-assets/scripts/manage_assets.py check docs
-python3 ../Skills/research-skills/research-assets/scripts/manage_assets.py index docs
-python3 ../Skills/research-skills/research-assets/scripts/manage_assets.py freeze docs ../exp-example/docs/Plan.md
-```
-
-freeze 创建协议、输入和校验和快照并将原协议标为 protocol-frozen；已存在版本不覆盖。冻结不代表已运行，也不代替 Git、备份或可信归档。
-
-交付说明变更对象、历史保留、未核实信息和检查结果。自动检查只覆盖结构、路径及校验和，无法裁决证据真实性和学术新颖性。
+交付时说明哪些材料复用了已有记录、哪些发生了写入或引用修复，并附可回查的位置。无法访问目标时，交付来源对照、拟写内容及具体缺口。

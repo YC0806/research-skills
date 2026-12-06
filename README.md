@@ -2,31 +2,30 @@
 
 人机结合、证据驱动的研究协作 Skills 集合，源于 agent-trustworthy-execution（ATE）研究项目，2026-12 整体迁出为独立仓库并保留原提交历史。
 
-## 组成与分工
+## v2 入口
 
-| Skill | 职责 |
+研究项目可在根 AGENTS.md 中按交付目标显式引用下列入口。每个 Skill 目录都可以单独复制到项目使用的 Skills 目录，保留其中的 `references/` 即可。
+
+| 请求 | 入口 |
 | --- | --- |
-| [research-explore](research-explore/SKILL.md) | 梳理研究方向、检索与精读文献、比较近邻并构建可检验的研究主张 |
-| [research-experiment](research-experiment/SKILL.md) | 设计、审查和执行研究实验：实验边界、方法设计、可执行协议、实施与结果分析 |
-| [research-review](research-review/SKILL.md) | 综合文献和实验证据，复盘研究进展、处理论证冲突，提出继续、调整或停止 |
-| [research-assets](research-assets/SKILL.md) | 共享底座：研究文档与证据资产的创建、整理、关联与检查，统一模板、索引、协议冻结与运行记录 |
+| 文献解读、研究探索、证据综合、方向复盘 | [research-knowledge](research-knowledge/SKILL.md) |
+| 实验设计、协议评审、实施运行、结果与失败分析 | [research-experiment](research-experiment/SKILL.md) |
+| 已有材料归档、历史迁移、专题页整理、核查和修复引用 | [research-assets](research-assets/SKILL.md) |
 
-`research-assets` 是共享底座：其余三个流程在持久化（写入任何资产）之前必须先读取它，再按需加载其对象契约、文档充分性标准与实验历史规范；模板统一取自 `research-assets/assets/`，不另行再造同类格式。Skill 之间使用相对链接，可整体迁移。
+按请求的主要交付选择一个入口。例如，“重算表中指标”用 `research-experiment`，“这些结果是否改变研究方向”用 `research-knowledge`，“把已审定结果归档并补上引用”用 `research-assets`。前两者可直接保存本次成果；只有请求还包含独立的整理工作时才需要组合。
 
-## 在研究项目中使用
+项目接入 v2 时，在其 AGENTS.md 中给出实际 Wiki 根页、Records 数据源、工程仓库与实验根。只讨论、审查或设计时可直接交付答复。
 
-Skills 不注册为可自动发现的 Claude Skills，由研究项目的根 AGENTS.md 按任务显式读取对应文件并遵循其流程：探索读 research-explore，实验读 research-experiment，复盘读 research-review，资产操作读 research-assets。
+### 维护共享规范
 
-本仓库检出在 Skills 集合目录内（与研究项目同级时为 `../Skills/research-skills/`），检出位置不同则相应替换路径。检查工具依赖 Python 3 与 PyYAML（见 `research-assets/scripts/requirements.txt`），从研究项目根执行：
+维护者只编辑[规范原稿](shared/knowledge-contract.md)，在仓库根运行 `python3 scripts/sync_knowledge_contract.py`，并将生成的三份普通 Markdown 文件随各自的 Skill 分发。运行 `python3 scripts/sync_knowledge_contract.py --check` 可检查遗漏同步。单独安装的 Skill 使用随包版本，更新该 Skill 时一并取得新版规范。
 
-```bash
-python3 ../Skills/research-skills/research-assets/scripts/manage_assets.py check docs   # 校验资产结构、路径与校验和
-python3 ../Skills/research-skills/research-assets/scripts/manage_assets.py index docs   # 从 frontmatter 重建 Registry
-```
+### 从旧入口迁移
 
-系统设计全文见 ATE 项目 `docs/Spec-research-skills-system.md`。
+| 项目 AGENTS.md 中原先使用的入口 | 当前入口 |
+| --- | --- |
+| `research-explore`、`research-review`、`research-inquiry` 或 `research-inquiry-and-synthesis` | `research-knowledge` |
+| `research-lab` 或 `research-experiment-workflow` | `research-experiment` |
+| `research-curation` | `research-assets` |
 
-## 边界
-
-- Skills 只维护流程与格式契约，不承载领域事实；研究的领域事实留在研究项目的 `docs/` 与 `exp-*/` 实验工作区。
-- 自动检查只覆盖结构、路径及校验和，不裁决证据真实性和学术新颖性；Skills 指导流程，不替代研究判断。
+v1 的 `research-experiment` 和 `research-assets` 沿用目录名，内容已更新为 v2。使用旧版模板、Registry 或 `manage_assets.py check/index/freeze` 的项目，可从本仓库提交 `3d2e09a` 单独检出完整 v1；该提交也保留了旧协议和运行记录的格式说明。
